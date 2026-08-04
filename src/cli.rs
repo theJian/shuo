@@ -23,12 +23,17 @@ pub struct Cli {
     pub output: Option<PathBuf>,
 
     /// MiMo preset voice ID
-    #[arg(short, long, default_value = "mimo_default")]
+    #[arg(short, long, default_value = "mimo_default", conflicts_with = "voice_design")]
     pub voice: String,
 
     /// Natural-language instructions for tone, pace, or delivery
-    #[arg(short, long)]
+    #[arg(short, long, conflicts_with = "voice_design")]
     pub style: Option<String>,
+
+    /// Natural-language description that designs a voice (CN or EN).
+    /// Switches to the mimo-v2.5-tts-voicedesign model.
+    #[arg(short = 'd', long = "voice-design", value_name = "DESCRIPTION")]
+    pub voice_design: Option<String>,
 }
 
 impl Cli {
@@ -113,5 +118,38 @@ mod tests {
 
         assert!(cli.read_text(Cursor::new(" \n"), false).is_err());
         assert!(cli.read_text(Cursor::new(""), true).is_err());
+    }
+
+    #[test]
+    fn parses_voice_design_flag() {
+        let cli = Cli::try_parse_from([
+            "shuo",
+            "-d",
+            "warm female voice, mid-30s, calm",
+            "good morning",
+        ])
+        .unwrap();
+
+        assert_eq!(
+            cli.voice_design.as_deref(),
+            Some("warm female voice, mid-30s, calm")
+        );
+        assert_eq!(cli.voice, "mimo_default");
+    }
+
+    #[test]
+    fn rejects_voice_with_voice_design() {
+        assert!(
+            Cli::try_parse_from(["shuo", "-v", "Chloe", "-d", "warm female voice", "hello"])
+                .is_err()
+        );
+    }
+
+    #[test]
+    fn rejects_style_with_voice_design() {
+        assert!(
+            Cli::try_parse_from(["shuo", "-s", "warm", "-d", "warm female voice", "hello"])
+                .is_err()
+        );
     }
 }

@@ -3,11 +3,11 @@ use std::{
     io::{self, IsTerminal},
 };
 
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, bail};
 use clap::Parser;
 use shuo::{
     cli::Cli,
-    mimo::MimoClient,
+    mimo::{MimoClient, SynthesizeRequest},
     output::{AudioOutput, SpeakerOutput, WavOutput},
 };
 
@@ -25,7 +25,18 @@ async fn run() -> Result<()> {
     let text = cli.read_text(stdin.lock(), stdin.is_terminal())?;
     let api_key = env::var("MIMO_API_KEY").context("MIMO_API_KEY is not set")?;
     if api_key.trim().is_empty() {
-        anyhow::bail!("MIMO_API_KEY is empty");
+        bail!("MIMO_API_KEY is empty");
+    }
+
+    let voice_design = cli
+        .voice_design
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_owned);
+
+    if cli.voice_design.is_some() && voice_design.is_none() {
+        bail!("--voice-design must not be empty");
     }
 
     let client = MimoClient::new(&api_key)?;
@@ -34,8 +45,14 @@ async fn run() -> Result<()> {
         None => Box::new(SpeakerOutput::open()?),
     };
 
-    client
-        .synthesize(text, cli.voice, cli.style, output.as_mut())
-        .await?;
+    let request = SynthesizeRequest {
+        text,
+        voice: voice_design.is_none().then(|| cli.voice.clone()),
+        style: voice_design.is_none().then(|| cli.style.clone()).flatten(),
+        voice_design,
+        audio_format: "pcm16".into(),
+    };
+
+    client.synthesize(request, output.as_mut()).await?;
     output.finish()
 }
