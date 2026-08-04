@@ -23,7 +23,12 @@ pub struct Cli {
     pub output: Option<PathBuf>,
 
     /// MiMo preset voice ID
-    #[arg(short, long, default_value = "mimo_default", conflicts_with = "voice_design")]
+    #[arg(
+        short,
+        long,
+        default_value = "mimo_default",
+        conflicts_with = "voice_design"
+    )]
     pub voice: String,
 
     /// Natural-language instructions for tone, pace, or delivery

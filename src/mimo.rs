@@ -240,7 +240,7 @@ mod tests {
 
     use crate::output::AudioOutput;
 
-    use super::{MimoClient, SynthesizeRequest, SynthesisRequest, summarize_error};
+    use super::{MimoClient, SynthesisRequest, SynthesizeRequest, summarize_error};
 
     #[derive(Default)]
     struct CollectedAudio(Vec<i16>);
