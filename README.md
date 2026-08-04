@@ -37,24 +37,24 @@ shuo -d "warm female voice, mid-30s, calm and measured" "good morning"
 shuo -d "deep male voice, mid-40s, slow and deliberate" -o out.wav "hello"
 ```
 
-Run `shuo --help` for the full interface.
+Text comes from the `TEXT` argument, `--file`, or stdin — exactly one of them.
 
 The default voice is `mimo_default`. Other preset IDs documented by MiMo include
 `冰糖`, `茉莉`, `苏打`, `白桦`, `Mia`, `Chloe`, `Milo`, and `Dean`.
 
-### Text-designed voice
+## Options
 
-Pass `-d <DESCRIPTION>` to switch to MiMo's text-designed-voice model
-(`mimo-v2.5-tts-voicedesign`). The description should be 1–4 sentences covering
-gender/age, timbre, emotion, and pace; role, speaking style, scene, and era
-reference are optional. Chinese and English descriptions are both supported.
+```sh
+shuo [TEXT] [--file PATH] [--output PATH] [--voice VOICE] [--style STYLE] [--voice-design DESCRIPTION]
+```
 
-In this mode:
-
-- `--voice` and `--style` are not allowed.
-- The description goes into the API's `user` message; the text to be spoken goes
-  into the `assistant` message.
-- The request always enables the API's `optimize_text_preview` flag, so MiMo
-  may lightly polish the supplied text to better suit the described voice.
-- Audio is still streamed as PCM16 and wrapped with a WAV header by `WavOutput`
-  when `-o` is set, identical to the preset-voice path.
+| Flag | Description |
+| --- | --- |
+| `TEXT` | Text to speak. Conflicts with `--file`. |
+| `-f`, `--file <PATH>` | Read text from a UTF-8 file. Conflicts with `TEXT`. |
+| `-o`, `--output <PATH>` | Save to a WAV file instead of playing through the speaker. Must end in `.wav`. |
+| `-v`, `--voice <VOICE>` | MiMo preset voice ID. Defaults to `mimo_default`. |
+| `-s`, `--style <STYLE>` | Natural-language instructions for tone, pace, or delivery. |
+| `-d`, `--voice-design <DESCRIPTION>` | Natural-language description that designs a voice (CN or EN). Switches to the `mimo-v2.5-tts-voicedesign` model. Conflicts with `--voice` and `--style`. |
+| `-h`, `--help` | Print help. |
+| `-V`, `--version` | Print version. |
